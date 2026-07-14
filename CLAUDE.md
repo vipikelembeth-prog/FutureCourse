@@ -200,12 +200,13 @@ Navbar student links order: Dashboard → Take Quiz → My Results → Browse �
 
 ## Deployment
 
-- **Frontend:** `https://futurecourse-ui.onrender.com` (Render static site)
-- **Backend:** `https://futurecourse.onrender.com` (Render web service)
-- **Database:** Supabase PostgreSQL — connection via `DATABASE_URL` env var on Render
-- **GitHub repo:** `vipinkelembeth/FutureCourse` (no local git — push via GitHub API using PAT)
-- **Render env vars required:** `DATABASE_URL`, `Groq__ApiKey`, `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`
+- **Frontend:** `https://futurecourse-ui-new.onrender.com` (Render static site)
+- **Backend:** `https://futurecourse-api.onrender.com` (Render web service, Docker env)
+- **Database:** Supabase PostgreSQL (project `futurecourse`, ref `qjstofwdwbfhzsyhnlax`) — connection via `DATABASE_URL` env var on Render. ⚠️ Must use the **Session Pooler** host (`aws-1-ap-south-1.pooler.supabase.com:5432`), NOT the direct `db.xxx.supabase.co` host — the direct host is IPv6-only and Render has no IPv6 egress.
+- **GitHub repo:** `vipikelembeth-prog/FutureCourse` (branch `main`) — git IS installed on this machine; push via `git push` or the GitHub Contents API using PAT
+- **Render env vars required:** `DATABASE_URL`, `Groq__ApiKey`, `Cohere__ApiKey`, `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`, `Telegram__BotToken`, `Telegram__WebhookSecret`, `Notifications__AdminEmail`, `FRONTEND_URL`, `DOTNET_hostBuilder__reloadConfigOnChange=false` (required on Render's free containers — avoids an inotify-quota crash from ASP.NET Core's config file-watcher)
 - Auto-deploys on push to `main` branch
+- Both services created/managed via the Render REST API (`api.render.com`) using a Render API key — faster than manual dashboard setup for many env vars
 
 ---
 
