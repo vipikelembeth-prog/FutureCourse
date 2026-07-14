@@ -1,0 +1,37 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.swp
+appsettings.Development.json
+appsettings.*.local.json
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+playwright-report/
+test-results/
+.env
+.env.local
+.env.production
+
+# Docker
+*.env
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Migrations (optional - remove if you want to track migrations)
+# backend/**/Migrations/

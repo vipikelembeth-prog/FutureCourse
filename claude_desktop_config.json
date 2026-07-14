@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "obsidian-vault": {
+      "command": "node",
+      "args": ["d:\\Fun Project\\docs\\mcp-server\\server.js"],
+      "disabled": false
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "enableAllProjectMcpServers": true,
+  "permissions": {
+    "allow": [
+      "PowerShell($env:PGPASSWORD=\"postgres123\"; & \"C:\\\\Program Files\\\\PostgreSQL\\\\18\\\\bin\\\\psql.exe\" -U postgres -h localhost -c \"SELECT version\\(\\);\" 2>&1)",
+      "PowerShell($env:PGPASSWORD=\"postgres123\"; & \"C:\\\\Program Files\\\\PostgreSQL\\\\18\\\\bin\\\\psql.exe\" -U postgres -h localhost -c \"CREATE DATABASE futurecourse;\" 2>&1)",
+      "PowerShell($env:PGPASSWORD=\"postgres123\"; & \"C:\\\\Program Files\\\\PostgreSQL\\\\18\\\\bin\\\\psql.exe\" -U postgres -h localhost -c \"CREATE DATABASE futurecourse_dev;\" 2>&1)",
+      "PowerShell(Start-Process powershell -ArgumentList '-NoExit', '-Command', 'cd \"d:\\\\Fun Project\\\\backend\\\\FutureCourse.API\"; dotnet run --launch-profile \"FutureCourse.API\"' -WindowStyle Normal; Start-Sleep -Seconds 15; netstat -an | findstr \"8080\")",
+      "PowerShell($env:PGPASSWORD = \"postgres123\"; & \"C:\\\\Program Files\\\\PostgreSQL\\\\18\\\\bin\\\\psql.exe\" -U postgres -h localhost -l 2>&1)",
+      "PowerShell($env:PGPASSWORD = \"postgres123\"; & \"C:\\\\Program Files\\\\PostgreSQL\\\\18\\\\bin\\\\psql.exe\" -U postgres -h localhost -d futurecourse_dev -c 'SELECT email, status FROM \"Users\";' 2>&1)"
+    ]
+  }
+}
