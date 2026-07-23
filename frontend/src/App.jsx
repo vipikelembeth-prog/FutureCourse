@@ -51,25 +51,137 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
 
-          <Route path="/admin" element={<PrivateRoute roles={['Admin']}><AdminDashboard /></PrivateRoute>} />
-          <Route path="/admin/users" element={<PrivateRoute roles={['Admin']}><ManageUsers /></PrivateRoute>} />
-          <Route path="/admin/courses" element={<PrivateRoute roles={['Admin']}><ManageCourses /></PrivateRoute>} />
-          <Route path="/admin/results" element={<PrivateRoute roles={['Admin']}><ViewResults /></PrivateRoute>} />
-          <Route path="/admin/monitor" element={<PrivateRoute roles={['Admin']}><ApiMonitor /></PrivateRoute>} />
+          <Route
+            path="/admin"
+            element={
+              <PrivateRoute roles={['Admin']}>
+                <AdminDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <PrivateRoute roles={['Admin']}>
+                <ManageUsers />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/courses"
+            element={
+              <PrivateRoute roles={['Admin']}>
+                <ManageCourses />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/results"
+            element={
+              <PrivateRoute roles={['Admin']}>
+                <ViewResults />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/monitor"
+            element={
+              <PrivateRoute roles={['Admin']}>
+                <ApiMonitor />
+              </PrivateRoute>
+            }
+          />
 
-          <Route path="/student" element={<PrivateRoute roles={['Student']}><StudentDashboard /></PrivateRoute>} />
-          <Route path="/student/quiz" element={<PrivateRoute roles={['Student']}><TakeQuiz /></PrivateRoute>} />
-          <Route path="/student/results" element={<PrivateRoute roles={['Student']}><MyResults /></PrivateRoute>} />
-          <Route path="/student/course" element={<PrivateRoute roles={['Student']}><CourseDetail /></PrivateRoute>} />
-          <Route path="/student/browse" element={<PrivateRoute roles={['Student']}><BrowseCourses /></PrivateRoute>} />
-          <Route path="/student/roadmap" element={<PrivateRoute roles={['Student']}><StudyRoadmap /></PrivateRoute>} />
-          <Route path="/student/resume" element={<PrivateRoute roles={['Student']}><ResumeBuilder /></PrivateRoute>} />
-          <Route path="/student/colleges" element={<PrivateRoute roles={['Student']}><CollegeFinder /></PrivateRoute>} />
+          <Route
+            path="/student"
+            element={
+              <PrivateRoute roles={['Student']}>
+                <StudentDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/quiz"
+            element={
+              <PrivateRoute roles={['Student']}>
+                <TakeQuiz />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/results"
+            element={
+              <PrivateRoute roles={['Student']}>
+                <MyResults />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/course"
+            element={
+              <PrivateRoute roles={['Student']}>
+                <CourseDetail />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/browse"
+            element={
+              <PrivateRoute roles={['Student']}>
+                <BrowseCourses />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/roadmap"
+            element={
+              <PrivateRoute roles={['Student']}>
+                <StudyRoadmap />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/resume"
+            element={
+              <PrivateRoute roles={['Student']}>
+                <ResumeBuilder />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/student/colleges"
+            element={
+              <PrivateRoute roles={['Student']}>
+                <CollegeFinder />
+              </PrivateRoute>
+            }
+          />
 
-          <Route path="/counselor" element={<PrivateRoute roles={['Counselor']}><CounselorDashboard /></PrivateRoute>} />
-          <Route path="/counselor/students" element={<PrivateRoute roles={['Counselor']}><MyStudents /></PrivateRoute>} />
+          <Route
+            path="/counselor"
+            element={
+              <PrivateRoute roles={['Counselor']}>
+                <CounselorDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/counselor/students"
+            element={
+              <PrivateRoute roles={['Counselor']}>
+                <MyStudents />
+              </PrivateRoute>
+            }
+          />
 
-          <Route path="/profile" element={<PrivateRoute roles={['Admin', 'Student', 'Counselor']}><Profile /></PrivateRoute>} />
+          <Route
+            path="/profile"
+            element={
+              <PrivateRoute roles={['Admin', 'Student', 'Counselor']}>
+                <Profile />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

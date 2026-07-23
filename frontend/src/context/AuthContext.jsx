@@ -11,10 +11,14 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user')
-    if (!storedUser) { setLoading(false); return }
+    if (!storedUser) {
+      setLoading(false)
+      return
+    }
 
     // Try to get a fresh access token using the HttpOnly refresh cookie
-    axios.post(`${BASE}/auth/refresh`, {}, { withCredentials: true })
+    axios
+      .post(`${BASE}/auth/refresh`, {}, { withCredentials: true })
       .then(({ data }) => {
         setToken(data.token)
         setUser(JSON.parse(storedUser))
@@ -44,16 +48,22 @@ export function AuthProvider({ children }) {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', background: '#0a0f1e' }}>
+      <div
+        style={{
+          display: 'flex',
+          minHeight: '100vh',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#0a0f1e',
+        }}
+      >
         <div style={{ color: '#60a5fa', fontSize: '14px' }}>Loading...</div>
       </div>
     )
   }
 
   return (
-    <AuthContext.Provider value={{ user, loginUser, logoutUser }}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loginUser, logoutUser }}>{children}</AuthContext.Provider>
   )
 }
 

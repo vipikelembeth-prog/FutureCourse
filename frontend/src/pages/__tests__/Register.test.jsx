@@ -35,24 +35,36 @@ describe('Register Page', () => {
 
   it('shows email validation error for invalid email', async () => {
     renderRegister()
-    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'invalidemail' } })
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'invalidemail' },
+    })
     await waitFor(() => expect(screen.getByText(/valid email/i)).toBeInTheDocument())
   })
 
   it('clears email error when valid email is entered', async () => {
     renderRegister()
-    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'invalidemail' } })
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'invalidemail' },
+    })
     await waitFor(() => expect(screen.getByText(/valid email/i)).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'valid@email.com' } })
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'valid@email.com' },
+    })
     await waitFor(() => expect(screen.queryByText(/valid email/i)).not.toBeInTheDocument())
   })
 
   it('shows error message on failed registration', async () => {
     register.mockRejectedValueOnce({ response: { data: { message: 'Email already exists' } } })
     renderRegister()
-    fireEvent.change(screen.getByPlaceholderText('Your full name'), { target: { value: 'Test User' } })
-    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'test@test.com' } })
-    fireEvent.change(screen.getByPlaceholderText('Min 6 characters'), { target: { value: 'password123' } })
+    fireEvent.change(screen.getByPlaceholderText('Your full name'), {
+      target: { value: 'Test User' },
+    })
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'test@test.com' },
+    })
+    fireEvent.change(screen.getByPlaceholderText('Min 6 characters'), {
+      target: { value: 'password123' },
+    })
     fireEvent.click(screen.getByRole('button', { name: /create account/i }))
     await waitFor(() => expect(screen.getByText('Email already exists')).toBeInTheDocument())
   })
@@ -77,7 +89,9 @@ describe('Register Page', () => {
 
   it('disables submit button when email is invalid', () => {
     renderRegister()
-    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'bademail' } })
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'bademail' },
+    })
     expect(screen.getByRole('button', { name: /create account/i })).toBeDisabled()
   })
 })
