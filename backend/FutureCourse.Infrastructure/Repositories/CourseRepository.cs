@@ -15,7 +15,9 @@ public class CourseRepository(AppDbContext db, ILogger<CourseRepository> logger)
     {
         var q = query.Trim();
         if (string.IsNullOrWhiteSpace(q))
+        {
             return await GetAllAsync();
+        }
 
         return await db.Courses
             .Include(c => c.CollegeSuggestions)
@@ -69,7 +71,11 @@ public class CourseRepository(AppDbContext db, ILogger<CourseRepository> logger)
     public async Task<bool> SoftDeleteAsync(int id)
     {
         var course = await db.Courses.FindAsync(id);
-        if (course is null) return false;
+        if (course is null)
+        {
+            return false;
+        }
+
         course.IsDeleted = true;
         try
         {

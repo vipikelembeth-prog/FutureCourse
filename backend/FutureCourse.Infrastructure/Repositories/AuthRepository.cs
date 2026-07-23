@@ -39,7 +39,11 @@ public class AuthRepository(AppDbContext db, ILogger<AuthRepository> logger) : I
     public async Task SaveResetTokenAsync(int userId, string token, DateTime expiry)
     {
         var user = await db.Users.FindAsync(userId);
-        if (user is null) return;
+        if (user is null)
+        {
+            return;
+        }
+
         user.PasswordResetToken = token;
         user.PasswordResetTokenExpiry = expiry;
         user.UpdatedAt = DateTime.UtcNow;
@@ -54,7 +58,11 @@ public class AuthRepository(AppDbContext db, ILogger<AuthRepository> logger) : I
     public async Task ClearResetTokenAsync(int userId)
     {
         var user = await db.Users.FindAsync(userId);
-        if (user is null) return;
+        if (user is null)
+        {
+            return;
+        }
+
         user.PasswordResetToken = null;
         user.PasswordResetTokenExpiry = null;
         user.UpdatedAt = DateTime.UtcNow;
@@ -85,7 +93,11 @@ public class AuthRepository(AppDbContext db, ILogger<AuthRepository> logger) : I
     public async Task RevokeRefreshTokenAsync(string token)
     {
         var rt = await db.RefreshTokens.FirstOrDefaultAsync(r => r.Token == token);
-        if (rt is null) return;
+        if (rt is null)
+        {
+            return;
+        }
+
         rt.IsRevoked = true;
         await db.SaveChangesAsync();
     }

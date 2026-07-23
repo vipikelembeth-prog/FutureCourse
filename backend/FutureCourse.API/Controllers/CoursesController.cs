@@ -20,7 +20,11 @@ public class CoursesController(CourseService courseService, IAiRecommendationSer
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery] string q)
     {
-        if (string.IsNullOrWhiteSpace(q)) return Ok(Array.Empty<object>());
+        if (string.IsNullOrWhiteSpace(q))
+        {
+            return Ok(Array.Empty<object>());
+        }
+
         return Ok(await courseService.SearchAsync(q));
     }
 

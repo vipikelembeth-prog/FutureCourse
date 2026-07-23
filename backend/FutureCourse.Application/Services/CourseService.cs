@@ -17,7 +17,9 @@ public class CourseService(
     public async Task<IEnumerable<CourseDto>> GetAllAsync()
     {
         if (cache.TryGetValue(AllCoursesCacheKey, out IEnumerable<CourseDto>? cached))
+        {
             return cached!;
+        }
 
         var courses = (await courseRepo.GetAllAsync()).Select(MapToDto).ToList();
         cache.Set(AllCoursesCacheKey, courses, TimeSpan.FromHours(1));
@@ -38,8 +40,11 @@ public class CourseService(
     {
         var course = new Course
         {
-            Name = dto.Name, Description = dto.Description,
-            Category = dto.Category, Stream = dto.Stream, SalaryRange = dto.SalaryRange,
+            Name = dto.Name,
+            Description = dto.Description,
+            Category = dto.Category,
+            Stream = dto.Stream,
+            SalaryRange = dto.SalaryRange,
             CollegeSuggestions = dto.Colleges.Select(c => new CollegeSuggestion
             { Name = c.Name, Location = c.Location, Ranking = c.Ranking }).ToList()
         };

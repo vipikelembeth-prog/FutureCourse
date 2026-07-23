@@ -18,7 +18,11 @@ public class QuizRepository(AppDbContext db, ILogger<QuizRepository> logger) : I
     public async Task<QuizResult> SaveResultAsync(QuizResult result)
     {
         var existing = await db.QuizResults.Where(r => r.StudentId == result.StudentId).ToListAsync();
-        foreach (var r in existing) r.IsDeleted = true;
+        foreach (var r in existing)
+        {
+            r.IsDeleted = true;
+        }
+
         db.QuizResults.Add(result);
         try
         {
@@ -45,7 +49,10 @@ public class QuizRepository(AppDbContext db, ILogger<QuizRepository> logger) : I
     {
         var existing = await db.QuizQuestions.IgnoreQueryFilters()
             .Where(q => !q.IsDeleted).ToListAsync(); // delete ALL active questions regardless of level
-        foreach (var q in existing) q.IsDeleted = true;
+        foreach (var q in existing)
+        {
+            q.IsDeleted = true;
+        }
 
         db.QuizQuestions.AddRange(newQuestions);
         await db.SaveChangesAsync();

@@ -56,7 +56,9 @@ public class MetricsServiceTests
         var store = new FakeApiMetricsStore();
         var now = DateTime.UtcNow;
         for (int i = 1; i <= 20; i++)
+        {
             store.Add(new ApiMetricEntry("GET", "/api/a", 200, i, now));
+        }
 
         var summary = new MetricsService(store).GetSummary(15);
 

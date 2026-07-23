@@ -18,7 +18,10 @@ public class RoadmapService(
     public async Task<RoadmapDto?> GenerateRoadmapAsync(List<CategoryScoreDto> scores, List<CourseRecommendationDto> recommendations)
     {
         var apiKey = configuration["Groq:ApiKey"];
-        if (string.IsNullOrWhiteSpace(apiKey)) return null;
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            return null;
+        }
 
         try
         {

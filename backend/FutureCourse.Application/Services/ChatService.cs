@@ -38,7 +38,9 @@ public class ChatService(
             };
 
             foreach (var h in history.TakeLast(10))
+            {
                 messages.Add(new { role = h.Role, content = h.Content });
+            }
 
             messages.Add(new { role = "user", content = userMessage });
 
@@ -78,7 +80,10 @@ public class ChatService(
             var embedding = await embeddingService.EmbedAsync(userMessage, "search_query");
             var matches = await vectorRepo.SearchSimilarAsync(embedding, topK: 3);
 
-            if (matches.Count == 0) return null;
+            if (matches.Count == 0)
+            {
+                return null;
+            }
 
             var lines = matches.Select((m, i) =>
                 $"{i + 1}. {m.Name}: {m.Description} | Salary: {m.SalaryRange}");

@@ -10,7 +10,7 @@ public class ApiMetricsMiddleware(RequestDelegate next, IApiMetricsStore metrics
     {
         var path = context.Request.Path.Value ?? "";
         // "/" is Render's health-check ping — not real user traffic, keep it out of the metrics
-        if (path == "/" || path.StartsWith("/swagger") || path.StartsWith("/api/metrics"))
+        if (path == "/" || path.StartsWith("/swagger", StringComparison.Ordinal) || path.StartsWith("/api/metrics", StringComparison.Ordinal))
         {
             await next(context);
             return;

@@ -1,4 +1,4 @@
-﻿using FutureCourse.Core.DTOs.Resume;
+using FutureCourse.Core.DTOs.Resume;
 using FutureCourse.Core.DTOs.Quiz;
 using FutureCourse.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -29,7 +29,9 @@ public class ResumeController(
     {
         var results = (await quizRepo.GetResultsByStudentAsync(UserId)).ToList();
         if (results.Count == 0)
+        {
             return NotFound(new { message = "Please take the quiz first to build your resume." });
+        }
 
         var latest = results.OrderByDescending(r => r.TakenAt).First();
 
@@ -103,7 +105,9 @@ public class ResumeController(
     {
         var apiKey = configuration["Groq:ApiKey"];
         if (string.IsNullOrWhiteSpace(apiKey))
+        {
             return $"A motivated student with strong interest in {topCategory}, seeking to build a successful career through dedicated learning and skill development.";
+        }
 
         try
         {

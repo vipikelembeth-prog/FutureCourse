@@ -18,8 +18,12 @@ public class CounselorService(
         var assignments = await counselorRepo.GetAssignmentsByCounselorAsync(counselorId);
         return assignments.Select(a => new UserDto
         {
-            Id = a.Student.Id, FullName = a.Student.FullName,
-            Email = a.Student.Email, Role = "Student", Status = a.Student.Status.ToString(), CreatedAt = a.CreatedAt
+            Id = a.Student.Id,
+            FullName = a.Student.FullName,
+            Email = a.Student.Email,
+            Role = "Student",
+            Status = a.Student.Status.ToString(),
+            CreatedAt = a.CreatedAt
         });
     }
 
@@ -32,14 +36,18 @@ public class CounselorService(
         var student = await userRepo.GetByIdAsync(studentId);
         var counselor = await userRepo.GetByIdAsync(counselorId);
         if (student is not null && counselor is not null)
+        {
             await emailService.SendCounselorAssignedAsync(student.Email, student.FullName, counselor.FullName);
+        }
     }
 
     public async Task<object> AddRecommendationAsync(int counselorId, int studentId, string recommendation)
     {
         var (rec, isNew) = await counselorRepo.AddRecommendationAsync(new CounselorRecommendation
         {
-            CounselorId = counselorId, StudentId = studentId, Recommendation = recommendation
+            CounselorId = counselorId,
+            StudentId = studentId,
+            Recommendation = recommendation
         });
         await auditRepo.LogAsync(new AuditLog { UserId = counselorId, Action = isNew ? "Recommend" : "UpdateRecommend", EntityName = "CounselorRecommendation", EntityId = rec.Id.ToString(), Details = $"Recommendation for student {studentId}" });
 
@@ -59,7 +67,9 @@ public class CounselorService(
         var student = await userRepo.GetByIdAsync(studentId);
         var counselor = await userRepo.GetByIdAsync(counselorId);
         if (student is not null && counselor is not null)
+        {
             await emailService.SendCounselorRecommendationAsync(student.Email, student.FullName, counselor.FullName);
+        }
 
         return new { rec.Id, rec.Recommendation, rec.CreatedAt };
     }

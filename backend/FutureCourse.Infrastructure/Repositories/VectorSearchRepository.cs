@@ -50,7 +50,10 @@ public class VectorSearchRepository(AppDbContext db) : IVectorSearchRepository
     {
         var conn = (NpgsqlConnection)db.Database.GetDbConnection();
         if (conn.State != System.Data.ConnectionState.Open)
+        {
             await conn.OpenAsync();
+        }
+
         return conn;
     }
 

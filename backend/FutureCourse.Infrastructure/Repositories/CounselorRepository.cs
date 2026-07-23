@@ -21,7 +21,10 @@ public class CounselorRepository(AppDbContext db, ILogger<CounselorRepository> l
         var exists = await db.CounselorAssignments
             .AnyAsync(a => a.CounselorId == assignment.CounselorId && a.StudentId == assignment.StudentId);
 
-        if (exists) return assignment;
+        if (exists)
+        {
+            return assignment;
+        }
 
         db.CounselorAssignments.Add(assignment);
         try

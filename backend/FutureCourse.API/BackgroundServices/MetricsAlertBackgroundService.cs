@@ -43,7 +43,10 @@ public class MetricsAlertBackgroundService(
         var metricsService = scope.ServiceProvider.GetRequiredService<MetricsService>();
         var summary = metricsService.GetSummary(windowMinutes);
 
-        if (summary.TotalRequests == 0) return;
+        if (summary.TotalRequests == 0)
+        {
+            return;
+        }
 
         var now = DateTime.UtcNow;
 
@@ -85,6 +88,8 @@ public class MetricsAlertBackgroundService(
 
         var adminEmail = config["Notifications:AdminEmail"];
         if (!string.IsNullOrWhiteSpace(adminEmail))
+        {
             await emailService.SendMetricsAlertAsync(adminEmail, title, message);
+        }
     }
 }

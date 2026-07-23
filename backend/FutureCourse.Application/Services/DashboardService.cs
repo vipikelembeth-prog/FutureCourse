@@ -20,7 +20,9 @@ public class DashboardService(
     public async Task<AdminDashboardDto> GetAdminDashboardAsync()
     {
         if (cache.TryGetValue(AdminDashboardCacheKey, out AdminDashboardDto? cached))
+        {
             return cached!;
+        }
 
         var allUsers = (await userRepo.GetAllAsync()).ToList();
         var allResults = (await quizRepo.GetAllResultsAsync()).ToList();

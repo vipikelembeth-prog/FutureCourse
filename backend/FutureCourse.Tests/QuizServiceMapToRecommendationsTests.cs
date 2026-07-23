@@ -9,7 +9,11 @@ public class QuizServiceMapToRecommendationsTests
 {
     private static Course MakeCourse(int id, string stream, CourseCategory category, string name) => new()
     {
-        Id = id, Stream = stream, Category = category, Name = name, SalaryRange = "5-10 LPA"
+        Id = id,
+        Stream = stream,
+        Category = category,
+        Name = name,
+        SalaryRange = "5-10 LPA"
     };
 
     [Fact]

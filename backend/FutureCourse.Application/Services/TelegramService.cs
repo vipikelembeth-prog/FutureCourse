@@ -23,11 +23,14 @@ public class TelegramService(
     public async Task HandleUpdateAsync(string updateJson)
     {
         var parsed = ParseUpdate(updateJson);
-        if (parsed is null) return;
+        if (parsed is null)
+        {
+            return;
+        }
 
         var (chatId, text, firstName) = parsed.Value;
 
-        if (text.StartsWith("/start"))
+        if (text.StartsWith("/start", StringComparison.Ordinal))
         {
             _histories.TryRemove(chatId, out _);
             await SendMessageAsync(chatId,
@@ -38,7 +41,10 @@ public class TelegramService(
 
         var history = _histories.GetOrAdd(chatId, _ => []);
         List<ChatMessageDto> historySnapshot;
-        lock (history) historySnapshot = [.. history];
+        lock (history)
+        {
+            historySnapshot = [.. history];
+        }
 
         var studentContext =
             $"Student name: {firstName}. Chatting via Telegram — keep replies short and in plain text (no markdown).";
@@ -49,7 +55,9 @@ public class TelegramService(
             history.Add(new ChatMessageDto { Role = "user", Content = text });
             history.Add(new ChatMessageDto { Role = "assistant", Content = reply });
             if (history.Count > MaxHistoryMessages)
+            {
                 history.RemoveRange(0, history.Count - MaxHistoryMessages);
+            }
         }
 
         await SendMessageAsync(chatId, reply);
@@ -65,11 +73,21 @@ public class TelegramService(
         try
         {
             using var doc = JsonDocument.Parse(updateJson);
-            if (!doc.RootElement.TryGetProperty("message", out var message)) return null;
-            if (!message.TryGetProperty("text", out var textEl)) return null;
+            if (!doc.RootElement.TryGetProperty("message", out var message))
+            {
+                return null;
+            }
+
+            if (!message.TryGetProperty("text", out var textEl))
+            {
+                return null;
+            }
 
             var text = textEl.GetString();
-            if (string.IsNullOrWhiteSpace(text)) return null;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return null;
+            }
 
             var chatId = message.GetProperty("chat").GetProperty("id").GetInt64();
             var firstName = message.TryGetProperty("from", out var from) &&
@@ -102,7 +120,9 @@ public class TelegramService(
                 new StringContent(body, Encoding.UTF8, "application/json"));
 
             if (!response.IsSuccessStatusCode)
+            {
                 logger.LogError("Telegram sendMessage failed with status {Status}", response.StatusCode);
+            }
         }
         catch (Exception ex)
         {
