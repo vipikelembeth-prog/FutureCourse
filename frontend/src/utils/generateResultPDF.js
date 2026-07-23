@@ -1,14 +1,14 @@
 import { jsPDF } from 'jspdf'
 
-const BRAND_BLUE  = [30, 58, 95]   // #1e3a5f
-const ACCENT_BLUE = [30, 64, 175]  // #1e40af
-const LIGHT_BLUE  = [219, 234, 254] // #dbeafe
-const GRAY        = [100, 116, 139] // #64748b
-const LIGHT_GRAY  = [241, 245, 249] // #f1f5f9
-const WHITE       = [255, 255, 255]
-const PAGE_W      = 210
-const MARGIN      = 18
-const CONTENT_W   = PAGE_W - MARGIN * 2
+const BRAND_BLUE = [30, 58, 95] // #1e3a5f
+const ACCENT_BLUE = [30, 64, 175] // #1e40af
+const LIGHT_BLUE = [219, 234, 254] // #dbeafe
+const GRAY = [100, 116, 139] // #64748b
+const LIGHT_GRAY = [241, 245, 249] // #f1f5f9
+const WHITE = [255, 255, 255]
+const PAGE_W = 210
+const MARGIN = 18
+const CONTENT_W = PAGE_W - MARGIN * 2
 
 function rs(text) {
   return text ? text.replace(/₹/g, 'Rs.') : ''
@@ -55,7 +55,11 @@ export function generateResultPDF(studentName, results, counselorRecs) {
   doc.setTextColor(...WHITE)
   doc.text('Career Assessment Report', PAGE_W - MARGIN, 13, { align: 'right' })
 
-  const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+  const today = new Date().toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8)
   doc.setTextColor(180, 210, 255)
@@ -79,7 +83,9 @@ export function generateResultPDF(studentName, results, counselorRecs) {
 
   if (results.length > 0) {
     const quizDate = new Date(results[0].takenAt).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'long', year: 'numeric'
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
     })
     doc.text(`Latest Quiz: ${quizDate}`, PAGE_W - MARGIN - 4, y + 6, { align: 'right' })
     doc.text(`Total Attempts: ${results.length}`, PAGE_W - MARGIN - 4, y + 11, { align: 'right' })
@@ -93,9 +99,9 @@ export function generateResultPDF(studentName, results, counselorRecs) {
     y = sectionHeader(doc, y, 'Interest Profile')
 
     const categoryColors = {
-      Math:     [59, 130, 246],
-      Biology:  [16, 185, 129],
-      Arts:     [245, 158, 11],
+      Math: [59, 130, 246],
+      Biology: [16, 185, 129],
+      Arts: [245, 158, 11],
       Language: [139, 92, 246],
       Business: [6, 182, 212],
     }
@@ -127,10 +133,17 @@ export function generateResultPDF(studentName, results, counselorRecs) {
     y = sectionHeader(doc, y, 'Top Course Recommendations')
 
     const medals = ['#1  ', '#2  ', '#3  ']
-    const medalColors = [[202, 138, 4], [148, 163, 184], [180, 83, 9]]
+    const medalColors = [
+      [202, 138, 4],
+      [148, 163, 184],
+      [180, 83, 9],
+    ]
 
     latest.recommendations.forEach((rec, i) => {
-      if (y > 250) { doc.addPage(); y = 20 }
+      if (y > 250) {
+        doc.addPage()
+        y = 20
+      }
 
       const boxY = y
       doc.setFillColor(...LIGHT_GRAY)
@@ -177,11 +190,17 @@ export function generateResultPDF(studentName, results, counselorRecs) {
 
   // ── Counselor Advice ───────────────────────────────────────────
   if (counselorRecs.length > 0) {
-    if (y > 230) { doc.addPage(); y = 20 }
+    if (y > 230) {
+      doc.addPage()
+      y = 20
+    }
     y = sectionHeader(doc, y, 'Counselor Advice')
 
     counselorRecs.forEach((rec) => {
-      if (y > 260) { doc.addPage(); y = 20 }
+      if (y > 260) {
+        doc.addPage()
+        y = 20
+      }
 
       doc.setFillColor(240, 253, 254)
       const textLines = doc.splitTextToSize(rec.recommendation, CONTENT_W - 10)
@@ -207,7 +226,10 @@ export function generateResultPDF(studentName, results, counselorRecs) {
 
   // ── All attempts summary (if more than 1) ─────────────────────
   if (results.length > 1) {
-    if (y > 240) { doc.addPage(); y = 20 }
+    if (y > 240) {
+      doc.addPage()
+      y = 20
+    }
     y = sectionHeader(doc, y, 'Quiz History')
 
     doc.setFont('helvetica', 'bold')
@@ -222,7 +244,10 @@ export function generateResultPDF(studentName, results, counselorRecs) {
     y += 6
 
     results.forEach((r, idx) => {
-      if (y > 270) { doc.addPage(); y = 20 }
+      if (y > 270) {
+        doc.addPage()
+        y = 20
+      }
       const attempt = results.length - idx
       const date = new Date(r.takenAt).toLocaleDateString('en-IN')
       const top = r.recommendations?.[0]

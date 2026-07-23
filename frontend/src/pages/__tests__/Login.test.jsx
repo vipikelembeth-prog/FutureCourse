@@ -50,7 +50,9 @@ describe('Login Page', () => {
   it('shows error message on failed login', async () => {
     login.mockRejectedValueOnce({ response: { data: { message: 'Invalid credentials' } } })
     renderLogin()
-    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'test@test.com' } })
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'test@test.com' },
+    })
     fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'wrongpass' } })
     fireEvent.click(screen.getByRole('button', { name: /sign in/i }))
     await waitFor(() => expect(screen.getByText('Invalid credentials')).toBeInTheDocument())
@@ -59,7 +61,9 @@ describe('Login Page', () => {
   it('shows loading state while logging in', async () => {
     login.mockReturnValueOnce(new Promise(() => {}))
     renderLogin()
-    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'admin@beo.in' } })
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), {
+      target: { value: 'admin@beo.in' },
+    })
     fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'Admin@123' } })
     fireEvent.click(screen.getByRole('button', { name: /sign in/i }))
     await waitFor(() => expect(screen.getByText(/signing in/i)).toBeInTheDocument())
