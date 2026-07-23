@@ -18,7 +18,9 @@ public class TelegramController(ITelegramService telegramService, IConfiguration
         var expected = configuration["Telegram:WebhookSecret"];
         var received = Request.Headers["X-Telegram-Bot-Api-Secret-Token"].ToString();
         if (string.IsNullOrWhiteSpace(expected) || received != expected)
+        {
             return Unauthorized();
+        }
 
         using var reader = new StreamReader(Request.Body);
         var updateJson = await reader.ReadToEndAsync();

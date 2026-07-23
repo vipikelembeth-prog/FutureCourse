@@ -244,7 +244,10 @@ public static class DataSeeder
         try
         {
             var targets = await vectorRepo.GetCoursesWithoutEmbeddingsAsync();
-            if (targets.Count == 0) return;
+            if (targets.Count == 0)
+            {
+                return;
+            }
 
             logger?.LogInformation("[Seeder] Generating embeddings for {Count} courses via Cohere...", targets.Count);
 
@@ -255,7 +258,9 @@ public static class DataSeeder
             var embeddings = await embeddingService.EmbedBatchAsync(texts, "search_document");
 
             for (int i = 0; i < targets.Count; i++)
+            {
                 await vectorRepo.UpdateEmbeddingAsync(targets[i].Id, embeddings[i]);
+            }
 
             logger?.LogInformation("[Seeder] Embeddings saved for {Count} courses.", targets.Count);
         }
@@ -733,40 +738,40 @@ public static class DataSeeder
         var streamMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             // Science-PCM
-            ["Computer Science Engineering"]          = "Science-PCM",
+            ["Computer Science Engineering"] = "Science-PCM",
             ["Electronics & Communication Engineering"] = "Science-PCM",
-            ["Mechanical Engineering"]                = "Science-PCM",
-            ["Civil Engineering"]                     = "Science-PCM",
-            ["Data Science & Artificial Intelligence"]= "Science-PCM",
-            ["B.Sc Physics"]                          = "Science-PCM",
-            ["B.Sc Chemistry"]                        = "Science-PCM",
-            ["B.Sc Mathematics"]                      = "Science-PCM",
+            ["Mechanical Engineering"] = "Science-PCM",
+            ["Civil Engineering"] = "Science-PCM",
+            ["Data Science & Artificial Intelligence"] = "Science-PCM",
+            ["B.Sc Physics"] = "Science-PCM",
+            ["B.Sc Chemistry"] = "Science-PCM",
+            ["B.Sc Mathematics"] = "Science-PCM",
             // Science-PCB
-            ["Medicine (MBBS)"]                       = "Science-PCB",
-            ["BDS (Dental Surgery)"]                  = "Science-PCB",
-            ["Pharmacy (B.Pharm)"]                    = "Science-PCB",
-            ["Nursing (B.Sc)"]                        = "Science-PCB",
-            ["Physiotherapy (BPT)"]                   = "Science-PCB",
-            ["B.Sc Biotechnology"]                    = "Science-PCB",
+            ["Medicine (MBBS)"] = "Science-PCB",
+            ["BDS (Dental Surgery)"] = "Science-PCB",
+            ["Pharmacy (B.Pharm)"] = "Science-PCB",
+            ["Nursing (B.Sc)"] = "Science-PCB",
+            ["Physiotherapy (BPT)"] = "Science-PCB",
+            ["B.Sc Biotechnology"] = "Science-PCB",
             // Commerce
-            ["Commerce & MBA"]                        = "Commerce",
-            ["Chartered Accountancy (CA)"]            = "Commerce",
-            ["Banking & Finance (BBA)"]               = "Commerce",
-            ["Economics (BA / BSc)"]                  = "Commerce",
+            ["Commerce & MBA"] = "Commerce",
+            ["Chartered Accountancy (CA)"] = "Commerce",
+            ["Banking & Finance (BBA)"] = "Commerce",
+            ["Economics (BA / BSc)"] = "Commerce",
             // Arts (Humanities — Law, Journalism, Psychology, Literature)
-            ["BA LLB (Integrated Law)"]               = "Arts",
-            ["Corporate Law (LLM)"]                   = "Arts",
-            ["Criminal Law & Forensic Science"]       = "Arts",
-            ["Journalism & Mass Communication"]       = "Arts",
-            ["BA English Literature"]                 = "Arts",
-            ["BA Psychology"]                         = "Arts",
-            ["Film & Television Production"]          = "Arts",
+            ["BA LLB (Integrated Law)"] = "Arts",
+            ["Corporate Law (LLM)"] = "Arts",
+            ["Criminal Law & Forensic Science"] = "Arts",
+            ["Journalism & Mass Communication"] = "Arts",
+            ["BA English Literature"] = "Arts",
+            ["BA Psychology"] = "Arts",
+            ["Film & Television Production"] = "Arts",
             // Design (Visual, Creative, Applied Design)
-            ["Fine Arts & Design"]                    = "Design",
-            ["Fashion Design (B.Des)"]                = "Design",
-            ["Interior Design (B.Des)"]               = "Design",
-            ["Animation & VFX (B.Des / B.Sc)"]       = "Design",
-            ["Product Design (B.Des)"]                = "Design",
+            ["Fine Arts & Design"] = "Design",
+            ["Fashion Design (B.Des)"] = "Design",
+            ["Interior Design (B.Des)"] = "Design",
+            ["Animation & VFX (B.Des / B.Sc)"] = "Design",
+            ["Product Design (B.Des)"] = "Design",
         };
 
         var courses = await db.Courses.IgnoreQueryFilters().ToListAsync();
@@ -779,7 +784,10 @@ public static class DataSeeder
                 changed = true;
             }
         }
-        if (changed) await db.SaveChangesAsync();
+        if (changed)
+        {
+            await db.SaveChangesAsync();
+        }
     }
 
     private static QuizAnswerOption O(string text, int score) => new() { OptionText = text, Score = score };

@@ -40,7 +40,11 @@ public class UserRepository(AppDbContext db, ILogger<UserRepository> logger) : I
     public async Task<bool> SoftDeleteAsync(int id)
     {
         var user = await db.Users.FindAsync(id);
-        if (user is null) return false;
+        if (user is null)
+        {
+            return false;
+        }
+
         user.IsDeleted = true;
         try
         {

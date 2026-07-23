@@ -20,7 +20,9 @@ public class ChatController(IChatService chatService, IQuizRepository quizRepo) 
     public async Task<IActionResult> Chat([FromBody] ChatRequestDto request)
     {
         if (string.IsNullOrWhiteSpace(request.Message))
+        {
             return BadRequest(new { message = "Message cannot be empty" });
+        }
 
         // Build student context from latest quiz result
         var studentContext = await BuildStudentContextAsync();
@@ -34,7 +36,10 @@ public class ChatController(IChatService chatService, IQuizRepository quizRepo) 
         try
         {
             var results = (await quizRepo.GetResultsByStudentAsync(UserId)).ToList();
-            if (results.Count == 0) return $"Student name: {UserName}. Has not taken the quiz yet.";
+            if (results.Count == 0)
+            {
+                return $"Student name: {UserName}. Has not taken the quiz yet.";
+            }
 
             var latest = results.OrderByDescending(r => r.TakenAt).First();
             var parsed = JsonSerializer.Deserialize<JsonElement>(latest.ResultData);

@@ -43,7 +43,9 @@ public class AuthService(
 
         var adminEmail = config["Notifications:AdminEmail"] ?? "";
         if (!string.IsNullOrWhiteSpace(adminEmail) && dto.Role != UserRole.Admin)
+        {
             await emailService.SendNewStudentRegisteredAsync(adminEmail, dto.FullName, dto.Email);
+        }
 
         return (true, "Registration successful. Awaiting admin approval.", null);
     }
@@ -91,7 +93,9 @@ public class AuthService(
 
         var user = await authRepo.GetByIdAsync(userId.Value);
         if (user is null || user.Status != UserStatus.Active)
+        {
             return (false, "Account is inactive.", null);
+        }
 
         await authRepo.RevokeRefreshTokenAsync(refreshToken);
         var newAccessToken = GenerateToken(user);
@@ -108,7 +112,10 @@ public class AuthService(
     public async Task<(bool success, string message)> ChangePasswordAsync(int userId, ChangePasswordDto dto)
     {
         var user = await authRepo.GetByIdAsync(userId);
-        if (user is null) return (false, "User not found.");
+        if (user is null)
+        {
+            return (false, "User not found.");
+        }
 
         if (!BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.PasswordHash))
         {
@@ -178,7 +185,10 @@ public class AuthService(
     public async Task<ProfileDto?> GetProfileAsync(int userId)
     {
         var user = await authRepo.GetByIdAsync(userId);
-        if (user is null) return null;
+        if (user is null)
+        {
+            return null;
+        }
 
         return new ProfileDto
         {
@@ -195,7 +205,10 @@ public class AuthService(
     public async Task<(bool success, string message, ProfileDto? data)> UpdateProfileAsync(int userId, UpdateProfileDto dto)
     {
         var user = await authRepo.GetByIdAsync(userId);
-        if (user is null) return (false, "User not found.", null);
+        if (user is null)
+        {
+            return (false, "User not found.", null);
+        }
 
         user.FullName = dto.FullName;
         user.Phone = dto.Phone;

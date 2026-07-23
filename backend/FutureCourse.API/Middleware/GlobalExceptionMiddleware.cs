@@ -17,7 +17,9 @@ public class GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExcep
                 context.Request.Method, context.Request.Path);
 
             if (!context.Response.HasStarted)
+            {
                 await WriteErrorResponseAsync(context);
+            }
         }
     }
 

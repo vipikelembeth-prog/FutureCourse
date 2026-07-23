@@ -25,7 +25,9 @@ public class EmbeddingService(
     {
         var apiKey = configuration["Cohere:ApiKey"];
         if (string.IsNullOrWhiteSpace(apiKey))
+        {
             throw new InvalidOperationException("Cohere API key not configured");
+        }
 
         var requestBody = JsonSerializer.Serialize(new
         {
@@ -49,7 +51,9 @@ public class EmbeddingService(
 
         var result = new float[texts.Length][];
         for (int i = 0; i < texts.Length; i++)
+        {
             result[i] = floatArrays[i].EnumerateArray().Select(e => e.GetSingle()).ToArray();
+        }
 
         logger.LogInformation("Generated embeddings for {Count} texts via Cohere", texts.Length);
         return result;

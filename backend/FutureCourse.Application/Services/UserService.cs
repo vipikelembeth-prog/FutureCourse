@@ -53,7 +53,11 @@ public class UserService(IUserRepository userRepo, IAuditRepository auditRepo, I
 
     private static UserDto MapToDto(Core.Entities.User u) => new()
     {
-        Id = u.Id, FullName = u.FullName, Email = u.Email,
-        Role = u.Role.ToString(), Status = u.Status.ToString(), CreatedAt = u.CreatedAt
+        Id = u.Id,
+        FullName = u.FullName,
+        Email = u.Email,
+        Role = u.Role.ToString(),
+        Status = u.Status.ToString(),
+        CreatedAt = u.CreatedAt
     };
 }

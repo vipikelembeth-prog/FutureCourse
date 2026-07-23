@@ -19,7 +19,9 @@ public class RoadmapController(IRoadmapService roadmapService, IQuizRepository q
     {
         var results = (await quizRepo.GetResultsByStudentAsync(UserId)).ToList();
         if (results.Count == 0)
+        {
             return NotFound(new { message = "Please take the quiz first to generate your roadmap." });
+        }
 
         var latest = results.OrderByDescending(r => r.TakenAt).First();
 
@@ -33,7 +35,9 @@ public class RoadmapController(IRoadmapService roadmapService, IQuizRepository q
                 var cached = JsonSerializer.Deserialize<RoadmapDto>(roadmapEl.GetRawText(),
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 if (cached?.Phases?.Count > 0)
+                {
                     return Ok(cached);
+                }
             }
 
             // Fallback: generate live for old results that don't have a cached roadmap
@@ -49,7 +53,9 @@ public class RoadmapController(IRoadmapService roadmapService, IQuizRepository q
 
             var roadmap = await roadmapService.GenerateRoadmapAsync(scores, recs);
             if (roadmap is null)
+            {
                 return StatusCode(503, new { message = "Roadmap generation is temporarily unavailable. Please try again later." });
+            }
 
             return Ok(roadmap);
         }

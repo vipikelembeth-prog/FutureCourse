@@ -14,7 +14,12 @@ public class NotificationService(
         var notifications = await notificationRepo.GetByUserAsync(userId);
         return notifications.Select(n => new
         {
-            n.Id, n.Title, n.Message, n.Type, n.IsRead, n.CreatedAt
+            n.Id,
+            n.Title,
+            n.Message,
+            n.Type,
+            n.IsRead,
+            n.CreatedAt
         });
     }
 

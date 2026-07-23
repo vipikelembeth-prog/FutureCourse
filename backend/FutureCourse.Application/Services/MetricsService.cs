@@ -9,7 +9,9 @@ public class MetricsService(IApiMetricsStore metricsStore)
     {
         var entries = metricsStore.GetSince(DateTime.UtcNow.AddMinutes(-windowMinutes));
         if (entries.Count == 0)
+        {
             return new ApiMetricsSummaryDto(0, 0, 0, 0, 0);
+        }
 
         var durations = entries.Select(e => e.DurationMs).OrderBy(d => d).ToList();
         var errorCount = entries.Count(e => e.StatusCode >= 500);

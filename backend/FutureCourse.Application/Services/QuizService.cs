@@ -26,11 +26,16 @@ public class QuizService(
     {
         var key = $"quiz:questions:{level}";
         if (cache.TryGetValue(key, out IEnumerable<QuizQuestionDto>? cached))
+        {
             return cached!;
+        }
 
         var questions = (await quizRepo.GetAllQuestionsAsync(level)).Select(q => new QuizQuestionDto
         {
-            Id = q.Id, QuestionText = q.QuestionText, Category = q.Category, OrderNumber = q.OrderNumber,
+            Id = q.Id,
+            QuestionText = q.QuestionText,
+            Category = q.Category,
+            OrderNumber = q.OrderNumber,
             QuestionType = q.QuestionType,
             Options = q.AnswerOptions.Select(o => new AnswerOptionDto { Id = o.Id, OptionText = o.OptionText }).ToList()
         }).ToList();
@@ -49,21 +54,33 @@ public class QuizService(
         foreach (var answer in dto.Answers)
         {
             var option = await quizRepo.GetOptionByIdAsync(answer.SelectedOptionId);
-            if (option is null) continue;
+            if (option is null)
+            {
+                continue;
+            }
+
             var question = option.Question;
 
             switch (question.QuestionType)
             {
                 case "Aptitude":
                     aptitudeTotal++;
-                    if (option.Score > 0) aptitudeCorrect++;
+                    if (option.Score > 0)
+                    {
+                        aptitudeCorrect++;
+                    }
+
                     break;
                 case "Constraint":
                     constraints.Add(new ConstraintAnswerDto { Key = question.Category, Question = question.QuestionText, Answer = option.OptionText });
                     break;
                 default: // Interest
                     var cat = question.Category;
-                    if (!categoryScores.ContainsKey(cat)) categoryScores[cat] = (0, 0);
+                    if (!categoryScores.ContainsKey(cat))
+                    {
+                        categoryScores[cat] = (0, 0);
+                    }
+
                     categoryScores[cat] = (categoryScores[cat].score + option.Score, categoryScores[cat].max + 3);
                     break;
             }
@@ -75,7 +92,9 @@ public class QuizService(
         // Serialize as DTOs (not raw ValueTuples — System.Text.Json skips tuple fields)
         var scoreDtos = categoryScores.Select(s => new CategoryScoreDto
         {
-            Category = s.Key, Score = s.Value.score, MaxScore = s.Value.max,
+            Category = s.Key,
+            Score = s.Value.score,
+            MaxScore = s.Value.max,
             MatchPercent = s.Value.max > 0 ? (int)Math.Round((double)s.Value.score / s.Value.max * 100) : 0
         }).ToList();
 
@@ -113,23 +132,33 @@ public class QuizService(
         var budget = Answer("Budget");
         if (budget is not null && budget.Contains("Tight", StringComparison.OrdinalIgnoreCase) &&
             (topStream is "Science-PCB" or "Design"))
+        {
             notes.Add("Your top match often involves high-cost specializations (medical/design courses). Since you flagged budget as tight, look into government-quota seats or scholarship options early.");
+        }
 
         var relocation = Answer("Relocation");
         if (relocation is not null && relocation.Contains("hometown", StringComparison.OrdinalIgnoreCase))
+        {
             notes.Add("You indicated you'd prefer to stay in your hometown — check which recommended colleges are actually available locally before committing to a course.");
+        }
 
         var family = Answer("FamilyExpectation");
         if (family is not null && family.Contains("strong pressure", StringComparison.OrdinalIgnoreCase))
+        {
             notes.Add("You mentioned strong family pressure toward a specific path. Consider discussing your quiz results with your counselor to help align your interests with family expectations.");
+        }
 
         var timeline = Answer("Timeline");
         if (timeline is not null && timeline.Contains("earning as soon as possible", StringComparison.OrdinalIgnoreCase) && topStream == "Science-PCB")
+        {
             notes.Add("Medical courses typically take 5+ years before you start earning. Since you'd prefer to start working sooner, also consider shorter allied-health or Science-PCM options.");
+        }
 
         var exposure = Answer("Exposure");
         if (exposure is not null && exposure.Contains("assumption", StringComparison.OrdinalIgnoreCase))
+        {
             notes.Add("You haven't yet spoken to someone actually working in your top interest area — try to shadow or informally interview a professional before finalizing your choice.");
+        }
 
         return notes;
     }
@@ -159,7 +188,11 @@ public class QuizService(
         try
         {
             var json = await aiService.GetAiInsightAsync(scores, recs);
-            if (string.IsNullOrWhiteSpace(json)) return null;
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return null;
+            }
+
             return JsonSerializer.Deserialize<AiCourseInsightDto>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         }
         catch (Exception ex)
@@ -188,21 +221,33 @@ public class QuizService(
         // Map quiz categories → Plus Two stream values stored on Course.Stream
         var quizToStream = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["Science-PCM"] = "Science-PCM", ["Science-PCB"] = "Science-PCB",
-            ["Commerce"]    = "Commerce",    ["Humanities"]  = "Arts",
-            ["Design"]      = "Design",
+            ["Science-PCM"] = "Science-PCM",
+            ["Science-PCB"] = "Science-PCB",
+            ["Commerce"] = "Commerce",
+            ["Humanities"] = "Arts",
+            ["Design"] = "Design",
             // legacy fallbacks
-            ["Math"] = "Science-PCM", ["Biology"] = "Science-PCB",
-            ["Arts"] = "Arts",        ["Language"] = "Arts",    ["Business"] = "Commerce",
-            ["Analytical"] = "Science-PCM", ["Scientific"] = "Science-PCB",
-            ["Creative"]   = "Design",      ["Social"]     = "Arts", ["Technical"] = "Science-PCM"
+            ["Math"] = "Science-PCM",
+            ["Biology"] = "Science-PCB",
+            ["Arts"] = "Arts",
+            ["Language"] = "Arts",
+            ["Business"] = "Commerce",
+            ["Analytical"] = "Science-PCM",
+            ["Scientific"] = "Science-PCB",
+            ["Creative"] = "Design",
+            ["Social"] = "Arts",
+            ["Technical"] = "Science-PCM"
         };
 
         // Aggregate quiz scores per stream
         var streamScores = new Dictionary<string, (int score, int max)>();
         foreach (var (cat, val) in scores)
         {
-            if (!quizToStream.TryGetValue(cat, out var stream)) continue;
+            if (!quizToStream.TryGetValue(cat, out var stream))
+            {
+                continue;
+            }
+
             streamScores.TryGetValue(stream, out var cur);
             streamScores[stream] = (cur.score + val.score, cur.max + val.max);
         }
@@ -218,7 +263,11 @@ public class QuizService(
 
         for (int si = 0; si < orderedStreams.Count; si++)
         {
-            if (result.Count >= 3) break;
+            if (result.Count >= 3)
+            {
+                break;
+            }
+
             var stream = orderedStreams[si].Key;
             var sv = orderedStreams[si].Value;
             var matchPct = sv.max > 0 ? (int)Math.Round((double)sv.score / sv.max * 100) : 0;
@@ -231,20 +280,28 @@ public class QuizService(
 
             foreach (var course in streamCourses)
             {
-                if (result.Count >= 3 || addedThisStream >= slotsForThisStream) break;
+                if (result.Count >= 3 || addedThisStream >= slotsForThisStream)
+                {
+                    break;
+                }
+
                 var catKey = stream + ":" + course.Category.ToString();
-                if (usedCourseCategories.Contains(catKey)) continue;
+                if (usedCourseCategories.Contains(catKey))
+                {
+                    continue;
+                }
+
                 usedCourseCategories.Add(catKey);
                 usedCourseIds.Add(course.Id);
                 addedThisStream++;
                 result.Add(new CourseRecommendationDto
                 {
-                    CourseId     = course.Id,
-                    CourseName   = course.Name,
-                    Category     = stream,
+                    CourseId = course.Id,
+                    CourseName = course.Name,
+                    Category = stream,
                     MatchPercent = Math.Max(matchPct - result.Count * 5, matchPct - 15),
-                    SalaryRange  = course.SalaryRange,
-                    TopColleges  = course.CollegeSuggestions.Take(3).Select(c => c.Name).ToList()
+                    SalaryRange = course.SalaryRange,
+                    TopColleges = course.CollegeSuggestions.Take(3).Select(c => c.Name).ToList()
                 });
             }
         }
@@ -255,11 +312,17 @@ public class QuizService(
             var topStream = orderedStreams.FirstOrDefault().Key;
             foreach (var course in courses.Where(c => c.Stream == topStream && !usedCourseIds.Contains(c.Id)))
             {
-                if (result.Count >= 3) break;
+                if (result.Count >= 3)
+                {
+                    break;
+                }
+
                 usedCourseIds.Add(course.Id);
                 result.Add(new CourseRecommendationDto
                 {
-                    CourseId = course.Id, CourseName = course.Name, Category = topStream,
+                    CourseId = course.Id,
+                    CourseName = course.Name,
+                    Category = topStream,
                     MatchPercent = Math.Max((streamScores.TryGetValue(topStream, out var ts) && ts.max > 0
                         ? (int)Math.Round((double)ts.score / ts.max * 100) : 0) - result.Count * 5, 50),
                     SalaryRange = course.SalaryRange,
@@ -286,15 +349,15 @@ public class QuizService(
                     // Current format: array of CategoryScoreDto objects
                     foreach (var item in csElem.EnumerateArray())
                     {
-                        int score = item.TryGetProperty("Score",        out var sc) ? sc.GetInt32() : 0;
-                        int max   = item.TryGetProperty("MaxScore",     out var ms) ? ms.GetInt32() : 0;
-                        int pct   = item.TryGetProperty("MatchPercent", out var mp) ? mp.GetInt32()
+                        int score = item.TryGetProperty("Score", out var sc) ? sc.GetInt32() : 0;
+                        int max = item.TryGetProperty("MaxScore", out var ms) ? ms.GetInt32() : 0;
+                        int pct = item.TryGetProperty("MatchPercent", out var mp) ? mp.GetInt32()
                                     : (max > 0 ? (int)Math.Round((double)score / max * 100) : 0);
                         scores.Add(new CategoryScoreDto
                         {
-                            Category     = item.TryGetProperty("Category", out var cat) ? cat.GetString() ?? "" : "",
-                            Score        = score,
-                            MaxScore     = max,
+                            Category = item.TryGetProperty("Category", out var cat) ? cat.GetString() ?? "" : "",
+                            Score = score,
+                            MaxScore = max,
                             MatchPercent = pct
                         });
                     }
@@ -305,10 +368,12 @@ public class QuizService(
                     foreach (var prop in csElem.EnumerateObject())
                     {
                         int score = prop.Value.TryGetProperty("Item1", out var i1) ? i1.GetInt32() : 0;
-                        int max   = prop.Value.TryGetProperty("Item2", out var i2) ? i2.GetInt32() : 0;
+                        int max = prop.Value.TryGetProperty("Item2", out var i2) ? i2.GetInt32() : 0;
                         scores.Add(new CategoryScoreDto
                         {
-                            Category = prop.Name, Score = score, MaxScore = max,
+                            Category = prop.Name,
+                            Score = score,
+                            MaxScore = max,
                             MatchPercent = max > 0 ? (int)Math.Round((double)score / max * 100) : 0
                         });
                     }
@@ -325,36 +390,51 @@ public class QuizService(
                         : new List<string>();
                     recs.Add(new CourseRecommendationDto
                     {
-                        CourseId     = rec.TryGetProperty("CourseId", out var cid) && cid.ValueKind == JsonValueKind.Number ? cid.GetInt32() : null,
-                        CourseName   = rec.TryGetProperty("CourseName",   out var cn)  ? cn.GetString()  ?? "" : "",
-                        Category     = rec.TryGetProperty("Category",     out var cat) ? cat.GetString() ?? "" : "",
-                        MatchPercent = rec.TryGetProperty("MatchPercent", out var mp)  ? mp.GetInt32()        : 0,
-                        SalaryRange  = rec.TryGetProperty("SalaryRange",  out var sr)  ? sr.GetString()  ?? "" : "",
-                        TopColleges  = colleges
+                        CourseId = rec.TryGetProperty("CourseId", out var cid) && cid.ValueKind == JsonValueKind.Number ? cid.GetInt32() : null,
+                        CourseName = rec.TryGetProperty("CourseName", out var cn) ? cn.GetString() ?? "" : "",
+                        Category = rec.TryGetProperty("Category", out var cat) ? cat.GetString() ?? "" : "",
+                        MatchPercent = rec.TryGetProperty("MatchPercent", out var mp) ? mp.GetInt32() : 0,
+                        SalaryRange = rec.TryGetProperty("SalaryRange", out var sr) ? sr.GetString() ?? "" : "",
+                        TopColleges = colleges
                     });
                 }
             }
 
             AiCourseInsightDto? aiInsight = null;
             if (root.TryGetProperty("aiInsight", out var aiElem) && aiElem.ValueKind == JsonValueKind.Object)
+            {
                 aiInsight = JsonSerializer.Deserialize<AiCourseInsightDto>(aiElem.GetRawText(), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
 
             AptitudeScoreDto? aptitudeScore = null;
             if (root.TryGetProperty("aptitudeScore", out var apElem) && apElem.ValueKind == JsonValueKind.Object)
+            {
                 aptitudeScore = JsonSerializer.Deserialize<AptitudeScoreDto>(apElem.GetRawText(), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
 
             var constraints = new List<ConstraintAnswerDto>();
             if (root.TryGetProperty("constraints", out var conElem) && conElem.ValueKind == JsonValueKind.Array)
+            {
                 constraints = JsonSerializer.Deserialize<List<ConstraintAnswerDto>>(conElem.GetRawText(), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+            }
 
             var constraintNotes = new List<string>();
             if (root.TryGetProperty("constraintNotes", out var noteElem) && noteElem.ValueKind == JsonValueKind.Array)
+            {
                 constraintNotes = noteElem.EnumerateArray().Select(n => n.GetString() ?? "").ToList();
+            }
 
             return new QuizResultDto
             {
-                Id = r.Id, StudentName = name, TakenAt = r.TakenAt, CategoryScores = scores, Recommendations = recs, AiInsight = aiInsight,
-                AptitudeScore = aptitudeScore, Constraints = constraints, ConstraintNotes = constraintNotes
+                Id = r.Id,
+                StudentName = name,
+                TakenAt = r.TakenAt,
+                CategoryScores = scores,
+                Recommendations = recs,
+                AiInsight = aiInsight,
+                AptitudeScore = aptitudeScore,
+                Constraints = constraints,
+                ConstraintNotes = constraintNotes
             };
         }
         catch (Exception ex)
@@ -368,7 +448,9 @@ public class QuizService(
     {
         var apiKey = configuration["Groq:ApiKey"];
         if (string.IsNullOrWhiteSpace(apiKey))
+        {
             return (false, "Groq API key not configured.", 0);
+        }
 
         try
         {
@@ -438,7 +520,7 @@ Generate exactly 25 questions (5 per category, ordered Science-PCM 1-5, Science-
 
             // Extract JSON array robustly — find first '[' and last ']'
             var start = json.IndexOf('[');
-            var end   = json.LastIndexOf(']');
+            var end = json.LastIndexOf(']');
             if (start == -1 || end == -1 || end <= start)
             {
                 logger.LogError("Groq response missing JSON array. Preview: {Preview}", json[..Math.Min(300, json.Length)]);
@@ -450,7 +532,9 @@ Generate exactly 25 questions (5 per category, ordered Science-PCM 1-5, Science-
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
 
             if (aiQuestions.Count == 0)
+            {
                 return (false, "AI returned an empty array.", 0);
+            }
 
             var questions = aiQuestions.Select((q, i) => new QuizQuestion
             {
@@ -480,17 +564,21 @@ Generate exactly 25 questions (5 per category, ordered Science-PCM 1-5, Science-
     private static QuizResultDto BuildResultDto(int id, string name, DateTime takenAt,
         Dictionary<string, (int score, int max)> scores, List<CourseRecommendationDto> recs, AiCourseInsightDto? aiInsight,
         AptitudeScoreDto? aptitudeScore, List<ConstraintAnswerDto> constraints, List<string> constraintNotes) => new()
-    {
-        Id = id, StudentName = name, TakenAt = takenAt,
-        CategoryScores = scores.Select(s => new CategoryScoreDto
         {
-            Category = s.Key, Score = s.Value.score, MaxScore = s.Value.max,
-            MatchPercent = s.Value.max > 0 ? (int)Math.Round((double)s.Value.score / s.Value.max * 100) : 0
-        }).ToList(),
-        Recommendations = recs,
-        AiInsight = aiInsight,
-        AptitudeScore = aptitudeScore,
-        Constraints = constraints,
-        ConstraintNotes = constraintNotes
-    };
+            Id = id,
+            StudentName = name,
+            TakenAt = takenAt,
+            CategoryScores = scores.Select(s => new CategoryScoreDto
+            {
+                Category = s.Key,
+                Score = s.Value.score,
+                MaxScore = s.Value.max,
+                MatchPercent = s.Value.max > 0 ? (int)Math.Round((double)s.Value.score / s.Value.max * 100) : 0
+            }).ToList(),
+            Recommendations = recs,
+            AiInsight = aiInsight,
+            AptitudeScore = aptitudeScore,
+            Constraints = constraints,
+            ConstraintNotes = constraintNotes
+        };
 }

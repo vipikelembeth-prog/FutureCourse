@@ -1,4 +1,4 @@
-﻿using FutureCourse.Core.DTOs.Course;
+using FutureCourse.Core.DTOs.Course;
 using FutureCourse.Core.DTOs.Quiz;
 using FutureCourse.Core.Interfaces;
 using Microsoft.Extensions.Configuration;

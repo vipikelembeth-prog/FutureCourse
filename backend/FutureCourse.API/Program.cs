@@ -105,8 +105,11 @@ try
         c.SwaggerDoc("v1", new OpenApiInfo { Title = "FutureCourse API", Version = "v1" });
         c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
         {
-            Name = "Authorization", Type = SecuritySchemeType.Http,
-            Scheme = "Bearer", BearerFormat = "JWT", In = ParameterLocation.Header
+            Name = "Authorization",
+            Type = SecuritySchemeType.Http,
+            Scheme = "Bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header
         });
         c.AddSecurityRequirement(new OpenApiSecurityRequirement
         {

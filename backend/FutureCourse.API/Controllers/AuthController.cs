@@ -27,7 +27,10 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
     {
         logger.LogInformation("Login attempt for {Email}", dto.Email);
         var (success, message, data, refreshToken) = await authService.LoginAsync(dto);
-        if (!success) return Unauthorized(new { message });
+        if (!success)
+        {
+            return Unauthorized(new { message });
+        }
 
         SetRefreshCookie(refreshToken!, dto.RememberMe ? 30 : 7);
         return Ok(new { message, data });
@@ -37,7 +40,10 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
     public async Task<IActionResult> Refresh()
     {
         var token = Request.Cookies[RefreshCookieName];
-        if (string.IsNullOrEmpty(token)) return Unauthorized(new { message = "No session found." });
+        if (string.IsNullOrEmpty(token))
+        {
+            return Unauthorized(new { message = "No session found." });
+        }
 
         var (success, message, accessToken) = await authService.RefreshAsync(token);
         if (!success)
@@ -54,7 +60,9 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
     {
         var token = Request.Cookies[RefreshCookieName];
         if (!string.IsNullOrEmpty(token))
+        {
             await authService.RevokeAsync(token);
+        }
 
         ClearRefreshCookie();
         return Ok(new { message = "Logged out." });

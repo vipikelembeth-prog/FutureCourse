@@ -21,16 +21,37 @@ public class CollegeFinderController(
     {
         var apiKey = configuration["Groq:ApiKey"];
         if (string.IsNullOrWhiteSpace(apiKey))
+        {
             return StatusCode(503, new { message = "AI service unavailable." });
+        }
 
         try
         {
             var filters = new List<string>();
-            if (!string.IsNullOrEmpty(request.Course)) filters.Add($"Course: {request.Course}");
-            if (!string.IsNullOrEmpty(request.State)) filters.Add($"State: {request.State}");
-            if (!string.IsNullOrEmpty(request.Exam)) filters.Add($"Entrance Exam: {request.Exam}");
-            if (!string.IsNullOrEmpty(request.Type)) filters.Add($"College Type: {request.Type}");
-            if (!string.IsNullOrEmpty(request.Query)) filters.Add($"Search: {request.Query}");
+            if (!string.IsNullOrEmpty(request.Course))
+            {
+                filters.Add($"Course: {request.Course}");
+            }
+
+            if (!string.IsNullOrEmpty(request.State))
+            {
+                filters.Add($"State: {request.State}");
+            }
+
+            if (!string.IsNullOrEmpty(request.Exam))
+            {
+                filters.Add($"Entrance Exam: {request.Exam}");
+            }
+
+            if (!string.IsNullOrEmpty(request.Type))
+            {
+                filters.Add($"College Type: {request.Type}");
+            }
+
+            if (!string.IsNullOrEmpty(request.Query))
+            {
+                filters.Add($"Search: {request.Query}");
+            }
 
             var filterText = filters.Count > 0
                 ? string.Join(", ", filters)
@@ -89,7 +110,10 @@ public class CollegeFinderController(
 
             // Strip markdown if AI wraps in ```json
             json = json.Trim();
-            if (json.StartsWith("```")) json = json.Split('\n').Skip(1).TakeWhile(l => !l.StartsWith("```")).Aggregate((a, b) => a + "\n" + b);
+            if (json.StartsWith("```", StringComparison.Ordinal))
+            {
+                json = json.Split('\n').Skip(1).TakeWhile(l => !l.StartsWith("```", StringComparison.Ordinal)).Aggregate((a, b) => a + "\n" + b);
+            }
 
             var colleges = JsonSerializer.Deserialize<List<CollegeDto>>(json,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
