@@ -9,6 +9,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace FutureCourse.Application.Services;
 
@@ -19,6 +20,8 @@ public class AuthService(
     IConfiguration config,
     ILogger<AuthService> logger)
 {
+    private static readonly HttpClient _http = new();
+
     public async Task<(bool success, string message, AuthResponseDto? data)> RegisterAsync(RegisterDto dto)
     {
         if (await authRepo.EmailExistsAsync(dto.Email))
@@ -41,10 +44,9 @@ public class AuthService(
 
         logger.LogInformation("New {Role} registered: {Email}", dto.Role, dto.Email);
 
-        var adminEmail = config["Notifications:AdminEmail"] ?? "";
-        if (!string.IsNullOrWhiteSpace(adminEmail) && dto.Role != UserRole.Admin)
+        if (dto.Role != UserRole.Admin)
         {
-            await emailService.SendNewStudentRegisteredAsync(adminEmail, dto.FullName, dto.Email);
+            await NotifyN8nNewStudentAsync(dto.FullName, dto.Email);
         }
 
         return (true, "Registration successful. Awaiting admin approval.", null);
@@ -227,6 +229,30 @@ public class AuthService(
             Status = user.Status.ToString(),
             CreatedAt = user.CreatedAt
         });
+    }
+
+    private async Task NotifyN8nNewStudentAsync(string studentName, string studentEmail)
+    {
+        var webhookUrl = config["N8n:RegistrationWebhookUrl"];
+        if (string.IsNullOrWhiteSpace(webhookUrl))
+        {
+            return;
+        }
+
+        try
+        {
+            var body = JsonSerializer.Serialize(new { studentName, studentEmail, registeredAt = DateTime.UtcNow });
+            var response = await _http.PostAsync(webhookUrl, new StringContent(body, Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogError("n8n registration webhook returned {Status} for {Email}", response.StatusCode, studentEmail);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to notify n8n registration webhook for {Email}", studentEmail);
+        }
     }
 
     private string GenerateToken(User user)

@@ -7,6 +7,5 @@ public interface IEmailService
     Task SendCounselorAssignedAsync(string toEmail, string toName, string counselorName);
     Task SendQuizResultsReadyAsync(string toEmail, string toName, string topCourse);
     Task SendCounselorRecommendationAsync(string toEmail, string toName, string counselorName);
-    Task SendNewStudentRegisteredAsync(string adminEmail, string studentName, string studentEmail);
     Task SendMetricsAlertAsync(string adminEmail, string title, string message);
 }
