@@ -159,24 +159,6 @@ public class EmailService(IConfiguration config, ILogger<EmailService> logger) :
         catch (Exception ex) { logger.LogWarning(ex, "Failed to send counselor recommendation email to {Email}", toEmail); }
     }
 
-    // ── New Student Registered (Admin) ────────────────────────────────────────
-    public async Task SendNewStudentRegisteredAsync(string adminEmail, string studentName, string studentEmail)
-    {
-        var html = Layout($"""
-            <p style="color:#374151;margin:0 0 8px;">Hi Admin,</p>
-            <h3 style="color:#92400e;margin:0 0 12px;">⏳ A new student is waiting for approval</h3>
-            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:16px;margin:16px 0;">
-              <p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#374151;">{studentName}</p>
-              <p style="margin:0;font-size:13px;color:#6b7280;">{studentEmail}</p>
-            </div>
-            <p style="color:#374151;">Log in to the admin panel to approve or reject this account.</p>
-            {PrimaryButton("https://futurecourse-ui.onrender.com/admin/users", "Review Account")}
-            """);
-
-        try { await SendAsync(adminEmail, $"⏳ New student waiting for approval — {studentName}", html); }
-        catch (Exception ex) { logger.LogWarning(ex, "Failed to send new student notification to admin {Email}", adminEmail); }
-    }
-
     // ── API Metrics Alert (Admin) ─────────────────────────────────────────────
     public async Task SendMetricsAlertAsync(string adminEmail, string title, string message)
     {

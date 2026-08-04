@@ -200,7 +200,7 @@ Navbar student links order: Dashboard → Take Quiz → My Results → Browse �
 
 ## Deployment
 
-- **Frontend:** `https://futurecourse-ui-new.onrender.com` (Render static site)
+- **Frontend:** `https://futurecourse-ui.onrender.com` (Render static site)
 - **Backend:** `https://futurecourse-api.onrender.com` (Render web service, Docker env)
 - **Database:** Supabase PostgreSQL (project `futurecourse`, ref `qjstofwdwbfhzsyhnlax`) — connection via `DATABASE_URL` env var on Render. ⚠️ Must use the **Session Pooler** host (`aws-1-ap-south-1.pooler.supabase.com:5432`), NOT the direct `db.xxx.supabase.co` host — the direct host is IPv6-only and Render has no IPv6 egress.
 - **GitHub repo:** `vipikelembeth-prog/FutureCourse` (branch `main`) — git IS installed on this machine; push via `git push` or the GitHub Contents API using PAT
