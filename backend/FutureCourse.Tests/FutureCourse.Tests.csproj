@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FutureCourse.Application\FutureCourse.Application.csproj" />
     <ProjectReference Include="..\FutureCourse.Core\FutureCourse.Core.csproj" />
+    <ProjectReference Include="..\FutureCourse.Infrastructure\FutureCourse.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

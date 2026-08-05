@@ -11,9 +11,12 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using QuestPDF.Infrastructure;
 using Serilog;
 using System.Text;
 using System.Threading.RateLimiting;
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -78,6 +81,8 @@ try
     builder.Services.AddScoped<ITelegramService, TelegramService>();
     builder.Services.AddScoped<IRoadmapService, RoadmapService>();
     builder.Services.AddScoped<INotificationService, NotificationService>();
+    builder.Services.AddScoped<IResumeService, ResumeService>();
+    builder.Services.AddScoped<IResumePdfService, ResumePdfService>();
     builder.Services.AddScoped<MetricsService>();
     builder.Services.AddHostedService<MetricsAlertBackgroundService>();
 
