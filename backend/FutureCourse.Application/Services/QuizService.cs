@@ -20,8 +20,12 @@ public class QuizService(
     IConfiguration configuration,
     ILogger<QuizService> logger,
     IMemoryCache cache,
-    IEmailService emailService)
+    IEmailService emailService,
+    IResumeService resumeService,
+    IResumePdfService resumePdfService)
 {
+    private static readonly HttpClient _http = new();
+
     public async Task<IEnumerable<QuizQuestionDto>> GetQuestionsAsync(string level)
     {
         var key = $"quiz:questions:{level}";
@@ -119,9 +123,49 @@ public class QuizService(
         {
             var topCourse = recommendations.FirstOrDefault()?.CourseName ?? "your matched course";
             await emailService.SendQuizResultsReadyAsync(student.Email, studentName, topCourse);
+            await NotifyN8nResumeReadyAsync(student, studentName);
         }
 
         return BuildResultDto(result.Id, studentName, result.TakenAt, categoryScores, recommendations, aiInsight, aptitudeScore, constraints, constraintNotes);
+    }
+
+    private async Task NotifyN8nResumeReadyAsync(User student, string studentName)
+    {
+        var webhookUrl = configuration["N8n:ResumeReadyWebhookUrl"];
+        if (string.IsNullOrWhiteSpace(webhookUrl))
+        {
+            return;
+        }
+
+        try
+        {
+            var resume = await resumeService.BuildResumeAsync(student.Id, studentName, student.Email);
+            if (resume is null)
+            {
+                return;
+            }
+
+            var pdfBase64 = Convert.ToBase64String(resumePdfService.Generate(resume));
+            var adminEmail = configuration["Notifications:AdminEmail"] ?? "";
+
+            var body = JsonSerializer.Serialize(new
+            {
+                studentName,
+                studentEmail = student.Email,
+                adminEmail,
+                pdfBase64
+            });
+            var response = await _http.PostAsync(webhookUrl, new StringContent(body, Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogError("n8n resume-ready webhook returned {Status} for student {StudentId}", response.StatusCode, student.Id);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to notify n8n resume-ready webhook for student {StudentId}", student.Id);
+        }
     }
 
     private static List<string> BuildConstraintNotes(List<ConstraintAnswerDto> constraints, string topStream)
