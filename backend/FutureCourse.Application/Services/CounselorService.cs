@@ -1,7 +1,11 @@
+using FutureCourse.Core.DTOs.Quiz;
 using FutureCourse.Core.DTOs.User;
 using FutureCourse.Core.Entities;
 using FutureCourse.Core.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Text;
+using System.Text.Json;
 
 namespace FutureCourse.Application.Services;
 
@@ -10,9 +14,13 @@ public class CounselorService(
     IAuditRepository auditRepo,
     INotificationRepository notificationRepo,
     IUserRepository userRepo,
+    IQuizRepository quizRepo,
     IEmailService emailService,
+    IConfiguration config,
     ILogger<CounselorService> logger)
 {
+    private static readonly HttpClient _http = new();
+
     public async Task<IEnumerable<UserDto>> GetMyStudentsAsync(int counselorId)
     {
         var assignments = await counselorRepo.GetAssignmentsByCounselorAsync(counselorId);
@@ -38,6 +46,65 @@ public class CounselorService(
         if (student is not null && counselor is not null)
         {
             await emailService.SendCounselorAssignedAsync(student.Email, student.FullName, counselor.FullName);
+            await NotifyN8nStudentAssignedAsync(counselor, student);
+        }
+    }
+
+    private async Task NotifyN8nStudentAssignedAsync(User counselor, User student)
+    {
+        var webhookUrl = config["N8n:AssignmentWebhookUrl"];
+        if (string.IsNullOrWhiteSpace(webhookUrl))
+        {
+            return;
+        }
+
+        var results = (await quizRepo.GetResultsByStudentAsync(student.Id)).ToList();
+        var latest = results.OrderByDescending(r => r.TakenAt).FirstOrDefault();
+
+        string? topCourse = null;
+        List<CategoryScoreDto> categoryScores = [];
+        if (latest is not null)
+        {
+            try
+            {
+                var parsed = JsonSerializer.Deserialize<JsonElement>(latest.ResultData);
+                if (parsed.TryGetProperty("recommendations", out var recsEl) && recsEl.ValueKind == JsonValueKind.Array && recsEl.GetArrayLength() > 0)
+                {
+                    topCourse = recsEl[0].TryGetProperty("courseName", out var nameEl) ? nameEl.GetString() : null;
+                }
+
+                if (parsed.TryGetProperty("categoryScores", out var scoresEl))
+                {
+                    categoryScores = JsonSerializer.Deserialize<List<CategoryScoreDto>>(scoresEl.GetRawText(),
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+                }
+            }
+            catch (JsonException ex)
+            {
+                logger.LogWarning(ex, "Failed to parse quiz result for student {StudentId} while building n8n assignment payload", student.Id);
+            }
+        }
+
+        try
+        {
+            var body = JsonSerializer.Serialize(new
+            {
+                counselorName = counselor.FullName,
+                counselorEmail = counselor.Email,
+                studentName = student.FullName,
+                topCourse,
+                categoryScores
+            });
+            var response = await _http.PostAsync(webhookUrl, new StringContent(body, Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogError("n8n assignment webhook returned {Status} for student {StudentId}", response.StatusCode, student.Id);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to notify n8n assignment webhook for student {StudentId}", student.Id);
         }
     }
 
